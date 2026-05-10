@@ -92,11 +92,18 @@
     50%       { transform: rotate(4deg); }
   }
 
-  .love-text {
-    font-size: clamp(1.2rem, 5vw, 1.6rem);
-    color: #d63384;
+  .title-text {
+    font-size: clamp(1.5rem, 6vw, 2rem);
+    color: #b5005b;
     font-weight: bold;
-    margin: 10px 0 6px;
+    margin: 8px 0 2px;
+    letter-spacing: 1px;
+  }
+
+  .love-text {
+    font-size: clamp(1rem, 4vw, 1.3rem);
+    color: #d63384;
+    margin: 4px 0 10px;
     text-shadow: 0 2px 8px rgba(214,51,132,0.2);
   }
 
@@ -109,10 +116,9 @@
   /* Buttons */
   .buttons {
     display: flex;
-    justify-content: center;
-    gap: 20px;
-    flex-wrap: wrap;
-    position: relative;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
   }
 
   .btn {
@@ -141,7 +147,11 @@
     background: linear-gradient(135deg, #b0b0b0, #888);
     color: white;
     box-shadow: 0 4px 14px rgba(0,0,0,0.15);
-    position: fixed; /* will be moved by JS */
+  }
+
+  .btn-no.running {
+    position: fixed;
+    z-index: 100;
   }
 
   /* Success overlay */
@@ -254,12 +264,13 @@
     <text x="114" y="50" font-size="12" opacity="0.7">💖</text>
   </svg>
 
-  <div class="love-text">Bal Tamer 💗</div>
+  <div class="title-text">Bal Tamer 💗</div>
+  <div class="love-text">Ben seni çok seviyorum</div>
   <div class="question">Sen de beni seviyor musun?</div>
 
   <div class="buttons">
     <button class="btn btn-yes" onclick="sayYes()">Evet, tabii ki! 💖</button>
-    <button class="btn btn-no" id="noBtn" onmousemove="runAway()" onclick="catchedNo()">Hayır 🙄</button>
+    <button class="btn btn-no" id="noBtn" onmouseenter="startRunning()" onclick="catchedNo()">Hayır 🙄</button>
   </div>
 
   <div class="sad-msg" id="sadMsg">Sevmezsen çok üzülürüm... 😢💔</div>
@@ -289,53 +300,47 @@
 
   // No button escape logic
   const noBtn = document.getElementById('noBtn');
-  let noClicks = 0;
-  let placed = false;
+  let isRunning = false;
 
-  function initNoBtn() {
+  function startRunning() {
+    if (isRunning) return;
     const rect = noBtn.getBoundingClientRect();
     noBtn.style.left = rect.left + 'px';
     noBtn.style.top  = rect.top  + 'px';
-    placed = true;
+    noBtn.style.width = rect.width + 'px';
+    noBtn.classList.add('running');
+    isRunning = true;
+    runAway();
   }
 
   function runAway() {
-    if (!placed) initNoBtn();
-
     const btnRect = noBtn.getBoundingClientRect();
     const bx = btnRect.left + btnRect.width / 2;
     const by = btnRect.top  + btnRect.height / 2;
-
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const bw = btnRect.width;
     const bh = btnRect.height;
 
-    // Jump to a random spot far from center
-    let nx, ny;
-    let tries = 0;
+    let nx, ny, tries = 0;
     do {
       nx = Math.random() * (vw - bw);
       ny = Math.random() * (vh - bh);
       tries++;
     } while (
-      Math.abs(nx + bw/2 - bx) < 120 &&
-      Math.abs(ny + bh/2 - by) < 80 &&
+      Math.abs(nx + bw/2 - bx) < 150 &&
+      Math.abs(ny + bh/2 - by) < 100 &&
       tries < 20
     );
 
+    noBtn.style.transition = 'left 0.12s, top 0.12s';
     noBtn.style.left = nx + 'px';
     noBtn.style.top  = ny + 'px';
-    noBtn.style.transition = 'left 0.15s, top 0.15s';
   }
 
   function catchedNo() {
-    // Nearly impossible to click, but if somehow caught:
-    noClicks++;
     const sadMsg = document.getElementById('sadMsg');
     sadMsg.classList.add('show');
-    sadMsg.textContent = 'Sevmezsen çok üzülürüm... 😢💔';
-    // Run away again immediately
     runAway();
   }
 
@@ -361,11 +366,6 @@
     }
   }
 
-  // Position no button initially after load
-  window.addEventListener('load', () => {
-    // Let layout settle then record position
-    setTimeout(initNoBtn, 300);
-  });
 </script>
 </body>
 </html>
