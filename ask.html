@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bal Tamer 💕</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4, #ffecd2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Georgia', serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Floating hearts background */
+  .bg-hearts {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .bg-heart {
+    position: absolute;
+    font-size: 1.5rem;
+    animation: floatUp linear infinite;
+    opacity: 0.4;
+  }
+
+  @keyframes floatUp {
+    0%   { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.4; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* Main card */
+  .card {
+    position: relative;
+    z-index: 1;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(10px);
+    border-radius: 32px;
+    padding: 48px 56px 40px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(255,100,130,0.25);
+    max-width: 480px;
+    width: 90%;
+    animation: popIn 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+
+  /* Big beating heart */
+  .big-heart {
+    font-size: 5rem;
+    display: inline-block;
+    animation: beat 0.8s ease-in-out infinite;
+    filter: drop-shadow(0 4px 12px rgba(255,80,100,0.5));
+    margin-bottom: 8px;
+  }
+
+  @keyframes beat {
+    0%, 100% { transform: scale(1); }
+    14%       { transform: scale(1.25); }
+    28%       { transform: scale(1); }
+    42%       { transform: scale(1.18); }
+    56%       { transform: scale(1); }
+  }
+
+  /* Cute character SVG */
+  .character {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 10px;
+    animation: sway 3s ease-in-out infinite;
+  }
+
+  @keyframes sway {
+    0%, 100% { transform: rotate(-4deg); }
+    50%       { transform: rotate(4deg); }
+  }
+
+  .love-text {
+    font-size: 1.6rem;
+    color: #d63384;
+    font-weight: bold;
+    margin: 10px 0 6px;
+    text-shadow: 0 2px 8px rgba(214,51,132,0.2);
+  }
+
+  .question {
+    font-size: 1.25rem;
+    color: #555;
+    margin-bottom: 28px;
+  }
+
+  /* Buttons */
+  .buttons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    position: relative;
+  }
+
+  .btn {
+    padding: 14px 36px;
+    border: none;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    font-weight: bold;
+  }
+
+  .btn-yes {
+    background: linear-gradient(135deg, #ff6b9d, #ff3d77);
+    color: white;
+    box-shadow: 0 6px 20px rgba(255,61,119,0.35);
+  }
+
+  .btn-yes:hover {
+    transform: scale(1.08);
+    box-shadow: 0 8px 28px rgba(255,61,119,0.5);
+  }
+
+  .btn-no {
+    background: linear-gradient(135deg, #b0b0b0, #888);
+    color: white;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+    position: fixed; /* will be moved by JS */
+  }
+
+  /* Success overlay */
+  .success {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(255,80,120,0.92);
+    z-index: 999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .success.show { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .success-emoji { font-size: 6rem; animation: spin 1s ease; }
+  @keyframes spin { from { transform: rotate(-180deg) scale(0); } to { transform: rotate(0) scale(1); } }
+
+  .success h1 {
+    color: white;
+    font-size: 2.4rem;
+    margin: 20px 0 10px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  }
+
+  .success p {
+    color: rgba(255,255,255,0.9);
+    font-size: 1.2rem;
+  }
+
+  /* Sad message when no-btn is finally clicked */
+  .sad-msg {
+    display: none;
+    margin-top: 14px;
+    color: #cc0044;
+    font-size: 1rem;
+    font-style: italic;
+    animation: shake 0.4s ease;
+  }
+
+  .sad-msg.show { display: block; }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25%      { transform: translateX(-8px); }
+    75%      { transform: translateX(8px); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating background hearts -->
+<div class="bg-hearts" id="bgHearts"></div>
+
+<div class="card">
+  <div class="big-heart">❤️</div>
+
+  <!-- Cute SVG character (chibi girl with hearts) -->
+  <svg class="character" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+    <!-- Hair back -->
+    <ellipse cx="70" cy="52" rx="32" ry="34" fill="#4a2c0a"/>
+    <!-- Two side hair bunches -->
+    <ellipse cx="38" cy="48" rx="10" ry="16" fill="#4a2c0a" transform="rotate(-10,38,48)"/>
+    <ellipse cx="102" cy="48" rx="10" ry="16" fill="#4a2c0a" transform="rotate(10,102,48)"/>
+    <!-- Face -->
+    <ellipse cx="70" cy="56" rx="26" ry="27" fill="#ffd5b0"/>
+    <!-- Blush -->
+    <ellipse cx="52" cy="63" rx="8" ry="5" fill="#ffb3c1" opacity="0.6"/>
+    <ellipse cx="88" cy="63" rx="8" ry="5" fill="#ffb3c1" opacity="0.6"/>
+    <!-- Eyes -->
+    <ellipse cx="61" cy="55" rx="5" ry="6" fill="#1a1a2e"/>
+    <ellipse cx="79" cy="55" rx="5" ry="6" fill="#1a1a2e"/>
+    <circle cx="63" cy="53" r="1.8" fill="white"/>
+    <circle cx="81" cy="53" r="1.8" fill="white"/>
+    <!-- Smile -->
+    <path d="M62 66 Q70 73 78 66" stroke="#d06060" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- Hair front / fringe -->
+    <ellipse cx="70" cy="33" rx="28" ry="12" fill="#4a2c0a"/>
+    <ellipse cx="54" cy="37" rx="9" ry="7" fill="#4a2c0a"/>
+    <ellipse cx="86" cy="37" rx="9" ry="7" fill="#4a2c0a"/>
+    <!-- Hair ribbons -->
+    <circle cx="38" cy="33" r="6" fill="#ff6b9d"/>
+    <circle cx="102" cy="33" r="6" fill="#ff6b9d"/>
+    <circle cx="38" cy="33" r="3" fill="#ff3d77"/>
+    <circle cx="102" cy="33" r="3" fill="#ff3d77"/>
+    <!-- Body -->
+    <rect x="50" y="83" width="40" height="36" rx="10" fill="#ff9ab2"/>
+    <!-- Arms -->
+    <ellipse cx="34" cy="96" rx="9" ry="16" fill="#ff9ab2" transform="rotate(20,34,96)"/>
+    <ellipse cx="106" cy="96" rx="9" ry="16" fill="#ff9ab2" transform="rotate(-20,106,96)"/>
+    <!-- Hands holding heart -->
+    <text x="56" y="128" font-size="22" text-anchor="middle">🤍</text>
+    <!-- Legs -->
+    <rect x="54" y="116" width="13" height="18" rx="6" fill="#ffd5b0"/>
+    <rect x="73" y="116" width="13" height="18" rx="6" fill="#ffd5b0"/>
+    <!-- Shoes -->
+    <ellipse cx="60" cy="134" rx="9" ry="5" fill="#ff3d77"/>
+    <ellipse cx="80" cy="134" rx="9" ry="5" fill="#ff3d77"/>
+    <!-- Floating hearts around character -->
+    <text x="10" y="45" font-size="14" opacity="0.7">💕</text>
+    <text x="114" y="50" font-size="12" opacity="0.7">💖</text>
+  </svg>
+
+  <div class="love-text">Bal Tamer 💗</div>
+  <div class="question">Sen de beni seviyor musun?</div>
+
+  <div class="buttons">
+    <button class="btn btn-yes" onclick="sayYes()">Evet, tabii ki! 💖</button>
+    <button class="btn btn-no" id="noBtn" onmousemove="runAway()" onclick="catchedNo()">Hayır 🙄</button>
+  </div>
+
+  <div class="sad-msg" id="sadMsg">Sevmezsen çok üzülürüm... 😢💔</div>
+</div>
+
+<!-- Success screen -->
+<div class="success" id="successScreen">
+  <div class="success-emoji">🥰</div>
+  <h1>İyiyim o zaman, sensin! 🥰</h1>
+  <p>Ebrar & Tamer 💕✨</p>
+</div>
+
+<script>
+  // Generate floating background hearts
+  const bgHearts = document.getElementById('bgHearts');
+  const heartEmojis = ['❤️','💕','💖','💗','💓','💝','🌸'];
+  for (let i = 0; i < 22; i++) {
+    const h = document.createElement('span');
+    h.className = 'bg-heart';
+    h.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.fontSize = (1 + Math.random() * 2) + 'rem';
+    h.style.animationDuration = (6 + Math.random() * 10) + 's';
+    h.style.animationDelay = (-Math.random() * 12) + 's';
+    bgHearts.appendChild(h);
+  }
+
+  // No button escape logic
+  const noBtn = document.getElementById('noBtn');
+  let noClicks = 0;
+  let placed = false;
+
+  function initNoBtn() {
+    const rect = noBtn.getBoundingClientRect();
+    noBtn.style.left = rect.left + 'px';
+    noBtn.style.top  = rect.top  + 'px';
+    placed = true;
+  }
+
+  function runAway() {
+    if (!placed) initNoBtn();
+
+    const btnRect = noBtn.getBoundingClientRect();
+    const bx = btnRect.left + btnRect.width / 2;
+    const by = btnRect.top  + btnRect.height / 2;
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const bw = btnRect.width;
+    const bh = btnRect.height;
+
+    // Jump to a random spot far from center
+    let nx, ny;
+    let tries = 0;
+    do {
+      nx = Math.random() * (vw - bw);
+      ny = Math.random() * (vh - bh);
+      tries++;
+    } while (
+      Math.abs(nx + bw/2 - bx) < 120 &&
+      Math.abs(ny + bh/2 - by) < 80 &&
+      tries < 20
+    );
+
+    noBtn.style.left = nx + 'px';
+    noBtn.style.top  = ny + 'px';
+    noBtn.style.transition = 'left 0.15s, top 0.15s';
+  }
+
+  function catchedNo() {
+    // Nearly impossible to click, but if somehow caught:
+    noClicks++;
+    const sadMsg = document.getElementById('sadMsg');
+    sadMsg.classList.add('show');
+    sadMsg.textContent = 'Sevmezsen çok üzülürüm... 😢💔';
+    // Run away again immediately
+    runAway();
+  }
+
+  function sayYes() {
+    document.getElementById('successScreen').classList.add('show');
+    // Burst of hearts
+    for (let i = 0; i < 30; i++) {
+      setTimeout(() => {
+        const h = document.createElement('div');
+        h.style.cssText = `
+          position:fixed;
+          left:${Math.random()*100}vw;
+          top:${Math.random()*100}vh;
+          font-size:${1.5+Math.random()*2.5}rem;
+          pointer-events:none;
+          z-index:9999;
+          animation: floatUp ${2+Math.random()*2}s linear forwards;
+        `;
+        h.textContent = heartEmojis[Math.floor(Math.random()*heartEmojis.length)];
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 4000);
+      }, i * 80);
+    }
+  }
+
+  // Position no button initially after load
+  window.addEventListener('load', () => {
+    // Let layout settle then record position
+    setTimeout(initNoBtn, 300);
+  });
+</script>
+</body>
+</html>
